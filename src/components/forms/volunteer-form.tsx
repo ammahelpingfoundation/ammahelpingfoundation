@@ -25,7 +25,7 @@ export function VolunteerForm({ volunteer }: { volunteer: Volunteer | null }) {
     resolver: zodResolver(volunteerSchema),
     defaultValues: {
       full_name: volunteer?.full_name ?? "",
-      age: undefined,
+      age: volunteer?.age ?? undefined,
       phone: volunteer?.phone ?? "",
       city: volunteer?.city ?? "",
       area_of_interest: volunteer?.area_of_interest ?? "",

@@ -137,6 +137,7 @@ export default async function AdminDonorsPage({
               <thead className="bg-white/5 text-xs uppercase tracking-wide text-zinc-400">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Donor</th>
+                  <th className="px-4 py-3 font-semibold">Age</th>
                   <th className="px-4 py-3 font-semibold">Blood</th>
                   <th className="px-4 py-3 font-semibold">Phone</th>
                   <th className="px-4 py-3 font-semibold">City</th>
@@ -156,6 +157,9 @@ export default async function AdminDonorsPage({
                       <p className="text-xs text-zinc-500">
                         Joined {formatDate(donor.created_at)}
                       </p>
+                    </td>
+                    <td className="px-4 py-3 font-bold text-brand-300">
+                      {donor.age ?? "—"}
                     </td>
                     <td className="px-4 py-3 font-bold text-brand-300">
                       {donor.blood_group}

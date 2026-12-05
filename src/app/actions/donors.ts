@@ -28,6 +28,7 @@ export async function saveDonor(input: unknown): Promise<ActionResult> {
     {
       user_id: user.id,
       full_name: parsed.data.full_name,
+      age: parsed.data.age,
       phone: parsed.data.phone,
       blood_group: parsed.data.blood_group,
       city: parsed.data.city,

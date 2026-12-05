@@ -129,6 +129,7 @@ export type BloodDonor = {
   id: string;
   user_id: string;
   full_name: string;
+  age: number | null;
   phone: string;
   blood_group: BloodGroup;
   city: string;
@@ -145,6 +146,7 @@ export type Volunteer = {
   id: string;
   user_id: string;
   full_name: string;
+  age: number | null;
   phone: string;
   city: string;
   area_of_interest: string | null;

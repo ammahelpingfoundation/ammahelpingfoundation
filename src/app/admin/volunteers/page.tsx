@@ -56,7 +56,7 @@ export default async function AdminVolunteersPage() {
                       </span>
                     </p>
                     <p className="mt-1 text-sm text-zinc-300">
-                      {volunteer.city} ·{" "}
+                      {volunteer.city} · Age {volunteer.age ?? "—"} ·{" "}
                       <a
                         href={`tel:${volunteer.phone}`}
                         className="font-semibold text-brand-300 hover:text-brand-200"

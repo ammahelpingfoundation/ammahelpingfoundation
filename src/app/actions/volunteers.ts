@@ -28,6 +28,7 @@ export async function saveVolunteer(input: unknown): Promise<ActionResult> {
     {
       user_id: user.id,
       full_name: parsed.data.full_name,
+      age: parsed.data.age,
       phone: parsed.data.phone,
       city: parsed.data.city,
       area_of_interest: parsed.data.area_of_interest,
