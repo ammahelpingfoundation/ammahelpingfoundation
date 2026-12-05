@@ -5,6 +5,7 @@ import { LogOut, ShieldCheck } from "lucide-react";
 import { getCurrentProfile, requireUser } from "@/lib/auth";
 import { SITE } from "@/lib/constants";
 import DashboardLoading from "@/app/dashboard/loading";
+import { AppNavigation } from "@/components/app-navigation";
 import { SignOutButton } from "@/components/sign-out-button";
 
 export const dynamic = "force-dynamic";
@@ -82,17 +83,9 @@ async function DashboardLayoutContent({
             </SignOutButton>
           </div>
         </div>
-        <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 pb-3 sm:px-6">
-          {nav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-zinc-600 transition hover:bg-brand-50 hover:text-brand-800"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <AppNavigation items={nav} tone="light" />
+        </div>
       </header>
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">{children}</div>
