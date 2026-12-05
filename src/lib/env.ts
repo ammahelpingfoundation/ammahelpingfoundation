@@ -27,3 +27,9 @@ export function isCloudinaryServerConfigured() {
       process.env.CLOUDINARY_API_SECRET,
   );
 }
+
+export function isResendConfigured() {
+  return Boolean(
+    process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL,
+  );
+}

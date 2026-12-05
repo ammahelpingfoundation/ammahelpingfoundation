@@ -3,6 +3,7 @@ import { ArrowRight, Droplets, Images, UserPlus, Users } from "lucide-react";
 import { StatusBadge, UrgencyBadge } from "@/components/status-badge";
 import { requireAdmin } from "@/lib/auth";
 import type { BloodRequest } from "@/lib/constants";
+import { isResendConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils";
 
@@ -82,6 +83,15 @@ export default async function AdminOverviewPage() {
           Tickets, donor registry and volunteer management in one place.
         </p>
       </div>
+
+      {!isResendConfigured() ? (
+        <p className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+          Email notifications are off. Add{" "}
+          <code className="font-mono text-xs">RESEND_API_KEY</code> and{" "}
+          <code className="font-mono text-xs">RESEND_FROM_EMAIL</code> to enable
+          requester confirmations and admin alerts.
+        </p>
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((card) => (

@@ -4,8 +4,18 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ActionResult } from "@/lib/action-result";
 import { getCurrentUser, requireAdmin } from "@/lib/auth";
+import {
+  notifyBloodRequestCancelled,
+  notifyBloodRequestStatus,
+  notifyNewBloodRequest,
+  type BloodRequestEmailData,
+} from "@/lib/email";
 import { createClient } from "@/lib/supabase/server";
 import { bloodRequestSchema, requestStatusSchema } from "@/lib/validation";
+
+type RequestNotificationRow = BloodRequestEmailData & {
+  requester_id: string;
+};
 
 export async function createBloodRequest(
   input: unknown,
@@ -44,6 +54,28 @@ export async function createBloodRequest(
     note: "Request created",
   });
 
+  await notifyNewBloodRequest(
+    {
+      id: data.id,
+      patient_name: parsed.data.patient_name,
+      blood_group: parsed.data.blood_group,
+      units_needed: parsed.data.units_needed,
+      hospital_name: parsed.data.hospital_name,
+      city: parsed.data.city,
+      contact_phone: parsed.data.contact_phone,
+      needed_by: parsed.data.needed_by,
+      urgency: parsed.data.urgency,
+      status: "pending",
+    },
+    {
+      email: user.email,
+      name:
+        typeof user.user_metadata?.full_name === "string"
+          ? user.user_metadata.full_name
+          : null,
+    },
+  );
+
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/requests");
   revalidatePath("/admin/requests");
@@ -58,9 +90,11 @@ export async function cancelBloodRequest(id: string): Promise<ActionResult> {
   const supabase = await createClient();
   const { data: request, error: readError } = await supabase
     .from("blood_requests")
-    .select("id, requester_id, status")
+    .select(
+      "id, requester_id, status, patient_name, blood_group, units_needed, hospital_name, city, contact_phone, needed_by, urgency",
+    )
     .eq("id", id)
-    .maybeSingle();
+    .maybeSingle<RequestNotificationRow>();
 
   if (readError || !request) {
     return { ok: false, error: "Request not found." };
@@ -89,6 +123,17 @@ export async function cancelBloodRequest(id: string): Promise<ActionResult> {
     note: "Cancelled by requester",
   });
 
+  await notifyBloodRequestCancelled(
+    { ...request, status: "cancelled" },
+    {
+      email: user.email,
+      name:
+        typeof user.user_metadata?.full_name === "string"
+          ? user.user_metadata.full_name
+          : null,
+    },
+  );
+
   revalidatePath("/dashboard/requests");
   revalidatePath(`/dashboard/requests/${id}`);
   revalidatePath("/admin/requests");
@@ -110,15 +155,19 @@ export async function updateRequestStatus(
   }
 
   const supabase = await createClient();
-  const { data: request, error: readError } = await supabase
+  const { data: requestData, error: readError } = await supabase
     .from("blood_requests")
-    .select("id, status")
+    .select(
+      "id, requester_id, status, patient_name, blood_group, units_needed, hospital_name, city, contact_phone, needed_by, urgency",
+    )
     .eq("id", id)
     .maybeSingle();
 
-  if (readError || !request) {
+  if (readError || !requestData) {
     return { ok: false, error: "Request not found." };
   }
+
+  const request = requestData as RequestNotificationRow;
 
   const resolved =
     parsed.data.status === "fulfilled" ||
@@ -143,6 +192,24 @@ export async function updateRequestStatus(
     to_status: parsed.data.status,
     note: parsed.data.note,
   });
+
+  if (request.status !== parsed.data.status) {
+    const { data: requester } = await supabase
+      .from("profiles")
+      .select("email, full_name")
+      .eq("id", request.requester_id)
+      .maybeSingle();
+
+    await notifyBloodRequestStatus(
+      { ...request, status: parsed.data.status },
+      request.status,
+      parsed.data.note,
+      {
+        email: requester?.email ?? null,
+        name: requester?.full_name ?? null,
+      },
+    );
+  }
 
   revalidatePath("/admin/requests");
   revalidatePath(`/admin/requests/${id}`);

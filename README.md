@@ -159,6 +159,23 @@ the account can open `/admin`. The email is not rendered anywhere on the site.
 3. Deleting a gallery photo, blog post or ledger entry also removes its
    Cloudinary assets where possible.
 
+## Email notifications
+
+Blood-request emails are sent through Resend from the verified sending domain:
+
+- a confirmation to the requester when a request is created,
+- an alert to `ADMIN_EMAIL` for each new request,
+- a status-change email to the requester when an admin updates the ticket,
+- an alert to `ADMIN_EMAIL` when a requester cancels.
+
+Set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` to enable them. Admin alerts also
+need `ADMIN_EMAIL`. Email failures are logged but never block request creation or
+status updates. The admin overview shows a warning while Resend is not
+configured.
+
+Magic-link sign-in email is separate: it is sent by Supabase Auth through the
+custom SMTP settings described above.
+
 ## Blog
 
 Admins write and publish posts at `/admin/posts`. The editor is Tiptap with a
@@ -262,6 +279,7 @@ pnpm migrate:blog     # import legacy Blogger posts (needs .env.local)
 - **M3 (done):** public fund ledger / accountability timeline — money in and out
   per cause, anonymous-by-default donor labels, optional receipt images,
   running balance and cause breakdown.
-- **Next polish:** Resend notification emails, Turnstile/rate limiting, a final
-  accessibility and performance pass, and reconciling the ledger against bank
-  records.
+- **M4 (done):** Resend notification emails for new blood requests, status
+  changes, cancellations and admin alerts.
+- **Next polish:** Turnstile/rate limiting, a final accessibility and performance
+  pass, and reconciling the ledger against bank records.
