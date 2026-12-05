@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Loader2, Mail, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -203,9 +204,18 @@ export function LoginForm({
 
       <p className="flex items-start gap-2 text-xs leading-5 text-zinc-500">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-        By signing in you agree to our privacy policy. New accounts are created
-        automatically; you can register as a donor or volunteer after signing
-        in.
+        <span>
+          By signing in you agree to our{" "}
+          <Link href="/privacy" className="font-semibold underline underline-offset-2">
+            Privacy Policy
+          </Link>{" "}
+          and{" "}
+          <Link href="/terms" className="font-semibold underline underline-offset-2">
+            Terms of Service
+          </Link>
+          . New accounts are created automatically; you can register as a donor
+          or volunteer after signing in.
+        </span>
       </p>
     </div>
   );

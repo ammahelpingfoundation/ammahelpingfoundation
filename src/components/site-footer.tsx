@@ -137,6 +137,16 @@ export function SiteFooter() {
           </div>
         </div>
       </div>
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-2 px-4 py-5 text-xs text-brand-200 sm:px-6">
+          <Link href="/privacy" className="hover:text-white">
+            Privacy Policy
+          </Link>
+          <Link href="/terms" className="hover:text-white">
+            Terms of Service
+          </Link>
+        </div>
+      </div>
     </footer>
   );
 }
