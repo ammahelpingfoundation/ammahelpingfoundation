@@ -21,7 +21,7 @@ export function DonorForm({ donor }: { donor: BloodDonor | null }) {
     resolver: zodResolver(donorSchema),
     defaultValues: {
       full_name: donor?.full_name ?? "",
-      age: undefined,
+      age: donor?.age ?? undefined,
       phone: donor?.phone ?? "",
       blood_group: donor?.blood_group ?? "O+",
       city: donor?.city ?? "",
