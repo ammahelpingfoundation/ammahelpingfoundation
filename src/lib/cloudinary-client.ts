@@ -19,7 +19,7 @@ type Signature = {
  */
 export async function uploadImageToCloudinary(
   file: File,
-  subfolder: "gallery" | "blog",
+  subfolder: "gallery" | "blog" | "receipts",
 ): Promise<CloudinaryUpload> {
   const signResponse = await fetch("/api/cloudinary/sign", {
     method: "POST",

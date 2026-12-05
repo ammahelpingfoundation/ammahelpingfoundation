@@ -11,6 +11,8 @@ import {
 import { GalleryGrid } from "@/components/gallery-grid";
 import { SITE } from "@/lib/constants";
 import { getPublishedGallery } from "@/lib/data/gallery";
+import { getLedgerSummary } from "@/lib/data/ledger";
+import { formatCurrency } from "@/lib/utils";
 
 export const revalidate = 60;
 
@@ -57,7 +59,10 @@ const steps = [
 ];
 
 export default async function HomePage() {
-  const gallery = await getPublishedGallery();
+  const [gallery, ledger] = await Promise.all([
+    getPublishedGallery(),
+    getLedgerSummary(),
+  ]);
   const preview = gallery.slice(0, 8);
 
   return (
@@ -231,6 +236,52 @@ export default async function HomePage() {
           </Link>
         </div>
         <GalleryGrid images={preview} className="mt-8" />
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+        <div className="rounded-3xl bg-brand-950 px-6 py-10 text-white sm:px-10">
+          <div className="flex flex-wrap items-center justify-between gap-6">
+            <div className="max-w-2xl">
+              <p className="text-sm font-bold uppercase tracking-widest text-brand-300">
+                Accountability
+              </p>
+              <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
+                Every rupee, accounted for
+              </h2>
+              <p className="mt-3 text-sm leading-6 text-brand-100">
+                We record money received and money spent with the date, cause
+                and receipts where available. See exactly how contributions are
+                used.
+              </p>
+            </div>
+            <Link
+              href="/accountability"
+              className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-brand-900 transition hover:bg-brand-100"
+            >
+              View the fund ledger <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          {ledger.entryCount > 0 ? (
+            <div className="mt-8 grid gap-4 sm:grid-cols-3">
+              {[
+                ["Received", formatCurrency(ledger.totalReceived)],
+                ["Spent", formatCurrency(ledger.totalSpent)],
+                ["Balance", formatCurrency(ledger.balance)],
+              ].map(([label, value]) => (
+                <div
+                  key={label}
+                  className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4"
+                >
+                  <p className="text-xs font-semibold uppercase tracking-widest text-brand-300">
+                    {label}
+                  </p>
+                  <p className="mt-1 text-xl font-bold">{value}</p>
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </div>
       </section>
 
       <section id="about" className="bg-white py-20">

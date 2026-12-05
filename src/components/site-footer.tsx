@@ -67,6 +67,11 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/accountability" className="hover:text-white">
+                Fund accountability
+              </Link>
+            </li>
+            <li>
               <Link href="/#about" className="hover:text-white">
                 About AHF
               </Link>

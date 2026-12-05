@@ -9,7 +9,7 @@ managed photo gallery.
 - Next.js 16 (App Router, Turbopack) + React 19 + TypeScript
 - Tailwind CSS v4
 - Supabase (Postgres, Auth, Row Level Security)
-- Cloudinary (gallery + future blog images)
+- Cloudinary (gallery, blog and receipt images)
 - Zustand (client UI/auth state), TanStack Query, React Hook Form + Zod
 - Hosted on Vercel + Supabase
 
@@ -39,7 +39,7 @@ See `.env.example`. Summary:
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
 | `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Server-only Cloudinary credentials for signing and deletion |
 | `CLOUDINARY_UPLOAD_FOLDER` | Cloudinary folder prefix (default `ammahelpingfoundation`) |
-| `RESEND_API_KEY` / `RESEND_FROM_EMAIL` | Reserved for M2 notifications |
+| `RESEND_API_KEY` / `RESEND_FROM_EMAIL` | App notification emails via Resend. The From address must use the verified sending domain, e.g. `notifications@mail.ammahelpingfoundation.in`. |
 | `ADMIN_EMAIL` | Private bootstrap email for the first admin. Never render or commit it. |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | Optional bot protection before launch |
 
@@ -52,13 +52,18 @@ be exposed to the browser or committed.
 2. Copy the project URL and anon key into `.env.local`.
 3. Apply the schema. Either:
    - install the Supabase CLI and run `supabase db push`, or
-   - paste `supabase/migrations/0001_init.sql` and then
-     `supabase/migrations/0002_blog_import.sql` into the SQL editor and run them in
-     order.
+   - paste `supabase/migrations/0001_init.sql`,
+     `supabase/migrations/0002_blog_import.sql` and
+     `supabase/migrations/0003_fund_ledger.sql` into the SQL editor and run them
+     in order.
 4. In **Authentication → URL Configuration** set:
-   - Site URL: `http://localhost:3000` locally, the production domain later
+   - Site URL: `http://localhost:3000` locally,
+     `https://ammahelpingfoundation.in` in production
    - Redirect URLs: `http://localhost:3000/auth/callback`,
-     `http://localhost:3000/auth/confirm`, and the production equivalents
+     `http://localhost:3000/auth/confirm`,
+     `https://ammahelpingfoundation.in/auth/callback`,
+     `https://ammahelpingfoundation.in/auth/confirm`, plus the `www` versions
+     if that hostname is enabled
 5. In **Authentication → Providers** enable Google (see below).
 6. In **Authentication → Emails**, set up custom SMTP with Resend so magic links
    are delivered reliably. Resend requires a verified sending domain.
@@ -82,6 +87,41 @@ Supabase domain:
 The app verifies the token server-side at `/auth/confirm`. If the default
 template is left in place, sign-in still works in the same browser via the
 `/auth/confirm` PKCE fallback.
+
+### Email and magic links (Resend)
+
+Auth email is sent by Supabase Auth, so configure Supabase's custom SMTP with
+Resend rather than calling Resend from the app. The purchased domain is
+`ammahelpingfoundation.in`; use a dedicated sending subdomain to protect the
+root domain's reputation.
+
+1. In Resend, add `mail.ammahelpingfoundation.in` as a domain and copy its DNS
+   records (SPF/MX, DKIM and DMARC) into the domain's DNS provider. Wait until
+   Resend shows the domain as verified.
+2. In Supabase → **Authentication → Emails → SMTP Settings**, use:
+   - Host: `smtp.resend.com`
+   - Port: `465`
+   - Username: `resend`
+   - Password: the Resend API key
+   - Sender email: `signin@mail.ammahelpingfoundation.in`
+   - Sender name: `Amma Helping Foundation`
+3. Keep the magic-link template above so links return to `/auth/confirm`.
+4. Optionally, use Cloudflare Email Routing (free) to forward
+   `hello@ammahelpingfoundation.in` to the admin's existing inbox, so replies
+   reach a real person without buying a mailbox.
+
+`RESEND_API_KEY` and `RESEND_FROM_EMAIL` are reserved for app notifications
+such as blood-request updates. The admin login address in `ADMIN_EMAIL` does not
+need to be on the domain; it can stay a private Gmail address.
+
+### Domain and hosting
+
+The purchased domain can be attached to the free Vercel project. Point
+`ammahelpingfoundation.in` (and optionally `www`) at Vercel, then set
+`NEXT_PUBLIC_SITE_URL=https://ammahelpingfoundation.in`. Keep the existing
+`*.vercel.app` URL in Supabase's redirect allow-list during the switch. The
+site can also stay on the Vercel domain while email uses
+`mail.ammahelpingfoundation.in`; the two are independent.
 
 ### Google OAuth
 
@@ -112,12 +152,12 @@ the account can open `/admin`. The email is not rendered anywhere on the site.
 
 1. Create a Cloudinary account and copy the cloud name, API key and API secret
    into `.env.local`.
-2. Gallery and blog uploads use a signed direct upload:
+2. Gallery, blog and ledger-receipt uploads use a signed direct upload:
    - the admin browser asks `/api/cloudinary/sign` for a short-lived signature,
    - the image goes straight to Cloudinary,
    - metadata is saved in Supabase.
-3. Deleting a gallery photo or blog post also removes its Cloudinary assets where
-   possible.
+3. Deleting a gallery photo, blog post or ledger entry also removes its
+   Cloudinary assets where possible.
 
 ## Blog
 
@@ -148,14 +188,36 @@ not create duplicate posts. Original Blogger URLs (`/YYYY/MM/slug.html`) redirec
 to `/blog/slug` through `next.config.ts`. Keep the old blogspot site online as an
 archive until the migration has been verified.
 
+## Fund accountability
+
+The public ledger lives at `/accountability` and the admin workspace at
+`/admin/accountability`. Admins record each donation received and each amount
+spent with:
+
+- a date, cause, amount and short title,
+- an optional public donor label for money received (blank means
+  “Anonymous donor”),
+- optional notes and a receipt or bill photo uploaded to Cloudinary,
+- a publish toggle.
+
+Only published entries reach the public page. The public timeline shows total
+received, total spent, the running balance, a cause breakdown, month-grouped
+entries and receipt links. Never put a donor's phone number, email or address in
+the public donor label.
+
+Apply `supabase/migrations/0003_fund_ledger.sql` before using this section. RLS
+allows public reads of published rows only; admins can read and manage every
+row.
+
 ## Data access model
 
-- Public: home, gallery, blog, login, published gallery images and published
-  blog posts.
+- Public: home, gallery, blog, accountability, login, published gallery images,
+  published blog posts and published fund transactions.
 - Signed-in members: their own donor/volunteer records and their own blood
   requests plus status timeline.
-- Admins only: all requests, donor registry, volunteer registrations, gallery
-  and blog management, matched-donor suggestions and requester contact details.
+- Admins only: all requests, donor registry, volunteer registrations, gallery,
+  blog and fund-ledger management, matched-donor suggestions and requester
+  contact details.
 - RLS in `supabase/migrations/0001_init.sql` enforces these rules; server actions
   re-check the current user and admin role.
 - Users cannot change request status (except cancelling a pending ticket) or edit
@@ -177,11 +239,13 @@ pnpm migrate:blog     # import legacy Blogger posts (needs .env.local)
 
 ## Deploying
 
-1. Push the repository to GitHub and import it into Vercel.
+1. Push the repository to GitHub and import it into Vercel. Add
+   `ammahelpingfoundation.in` (and `www` if desired) as a custom domain in
+   Vercel; the free plan supports it.
 2. Add every environment variable from `.env.example` to Vercel (production and
-   preview). Set `NEXT_PUBLIC_SITE_URL` to the production origin.
+   preview). Set `NEXT_PUBLIC_SITE_URL=https://ammahelpingfoundation.in`.
 3. Add the production `/auth/callback` and `/auth/confirm` URLs to Supabase and
-   Google.
+   Google, and configure the Resend SMTP sender as described above.
 4. Apply all migrations in `supabase/migrations/` to the production Supabase
    project.
 5. Sign in with the admin email and run `pnpm bootstrap:admin` locally against
@@ -194,9 +258,10 @@ pnpm migrate:blog     # import legacy Blogger posts (needs .env.local)
 
 - **M1 (done):** public site, Google/magic-link auth, donor and volunteer
   registration, blood-request tickets, admin management, Cloudinary gallery.
-- **M2 (current):** Tiptap blog editor, public blog, legacy Blogger import.
-  Remaining polish: Resend notification emails, Turnstile/rate limiting,
-  accessibility and performance pass.
-- **M3 (planned):** public fund ledger / accountability timeline — money in and
-  out per cause, anonymous-by-default donor labels, optional receipt images,
+- **M2 (done):** Tiptap blog editor, public blog, legacy Blogger import.
+- **M3 (done):** public fund ledger / accountability timeline — money in and out
+  per cause, anonymous-by-default donor labels, optional receipt images,
   running balance and cause breakdown.
+- **Next polish:** Resend notification emails, Turnstile/rate limiting, a final
+  accessibility and performance pass, and reconciling the ledger against bank
+  records.

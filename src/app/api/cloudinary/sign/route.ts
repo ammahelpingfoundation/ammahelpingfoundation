@@ -3,7 +3,7 @@ import { getCurrentProfile, getCurrentUser } from "@/lib/auth";
 import { createUploadSignature } from "@/lib/cloudinary";
 import { isCloudinaryServerConfigured } from "@/lib/env";
 
-const ALLOWED_SUBFOLDERS = new Set(["gallery", "blog"]);
+const ALLOWED_SUBFOLDERS = new Set(["gallery", "blog", "receipts"]);
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();

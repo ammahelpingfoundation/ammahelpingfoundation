@@ -13,6 +13,7 @@ import { useUiStore } from "@/stores/ui-store";
 const links = [
   { href: "/#causes", label: "Causes" },
   { href: "/gallery", label: "Gallery" },
+  { href: "/accountability", label: "Accountability" },
   { href: "/#about", label: "About" },
   { href: "/#contact", label: "Contact" },
 ];

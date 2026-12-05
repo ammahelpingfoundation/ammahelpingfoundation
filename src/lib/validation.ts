@@ -1,6 +1,6 @@
 import { isValidPhoneNumber } from "libphonenumber-js";
 import { z } from "zod";
-import { BLOOD_GROUPS, REQUEST_STATUSES, URGENCY_LEVELS } from "@/lib/constants";
+import { BLOOD_GROUPS, FUND_CAUSES, FUND_KINDS, REQUEST_STATUSES, URGENCY_LEVELS } from "@/lib/constants";
 
 const phone = z
   .string()
@@ -143,6 +143,42 @@ export const blogPostSchema = z.object({
 
 export type BlogPostInput = z.input<typeof blogPostSchema>;
 export type BlogPostValues = z.output<typeof blogPostSchema>;
+
+export const fundTransactionSchema = z.object({
+  entry_date: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date"),
+  kind: z.enum(FUND_KINDS),
+  cause: z.enum(FUND_CAUSES),
+  amount: z.coerce
+    .number({ message: "Enter the amount in rupees" })
+    .positive("Amount must be greater than zero")
+    .max(100_000_000, "Enter a realistic amount"),
+  title: z.string().trim().min(3, "Enter a short title").max(200),
+  description: optionalText,
+  donor_label: z
+    .string()
+    .trim()
+    .max(120)
+    .optional()
+    .transform((value) => (value ? value : null)),
+  receipt_url: z
+    .string()
+    .url()
+    .nullish()
+    .transform((value) => value ?? null),
+  receipt_public_id: z
+    .string()
+    .trim()
+    .max(400)
+    .nullish()
+    .transform((value) => (value ? value : null)),
+  is_published: z.boolean().default(false),
+});
+
+export type FundTransactionInput = z.input<typeof fundTransactionSchema>;
+export type FundTransactionValues = z.output<typeof fundTransactionSchema>;
 
 export const requestStatusSchema = z.object({
   status: z.enum(REQUEST_STATUSES),

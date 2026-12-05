@@ -73,6 +73,50 @@ export const URGENCY_STYLES: Record<Urgency, string> = {
   critical: "bg-rose-100 text-rose-900",
 };
 
+export const FUND_KINDS = ["received", "spent"] as const;
+
+export type FundKind = (typeof FUND_KINDS)[number];
+
+export const FUND_KIND_LABELS: Record<FundKind, string> = {
+  received: "Received",
+  spent: "Spent",
+};
+
+export const FUND_CAUSES = [
+  "medical",
+  "special_needs",
+  "orphanage",
+  "food",
+  "education",
+  "shelter",
+  "operations",
+  "other",
+] as const;
+
+export type FundCause = (typeof FUND_CAUSES)[number];
+
+export const FUND_CAUSE_LABELS: Record<FundCause, string> = {
+  medical: "Medical treatment",
+  special_needs: "Special-needs care",
+  orphanage: "Orphanage support",
+  food: "Food and essentials",
+  education: "Education",
+  shelter: "Shelter",
+  operations: "Operations and transport",
+  other: "Other",
+};
+
+export const FUND_CAUSE_COLORS: Record<FundCause, string> = {
+  medical: "bg-rose-400",
+  special_needs: "bg-violet-400",
+  orphanage: "bg-amber-400",
+  food: "bg-emerald-400",
+  education: "bg-sky-400",
+  shelter: "bg-teal-400",
+  operations: "bg-zinc-400",
+  other: "bg-brand-400",
+};
+
 export type Profile = {
   id: string;
   email: string | null;
@@ -169,6 +213,23 @@ export type BlogPost = {
   source_key: string | null;
   source_url: string | null;
   published_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type FundTransaction = {
+  id: string;
+  entry_date: string;
+  kind: FundKind;
+  cause: FundCause;
+  amount: number;
+  title: string;
+  description: string | null;
+  donor_label: string | null;
+  receipt_url: string | null;
+  receipt_public_id: string | null;
+  is_published: boolean;
+  created_by: string | null;
   created_at: string;
   updated_at: string;
 };
