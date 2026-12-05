@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import ImageExtension from "@tiptap/extension-image";
@@ -66,13 +67,29 @@ function Toolbar({
   onPickImage: () => void;
   uploading: boolean;
 }) {
+  const [linkDialogOpen, setLinkDialogOpen] = useState(false);
+  const [linkUrl, setLinkUrl] = useState("");
+
   function setLink() {
     const previous = editor.getAttributes("link").href as string | undefined;
-    const url = window.prompt("Link URL (leave empty to remove)", previous ?? "");
-    if (url === null) return;
+    setLinkUrl(previous ?? "");
+    setLinkDialogOpen(true);
+  }
 
+  function applyLink() {
+    const url = linkUrl.trim();
     if (url === "") {
       editor.chain().focus().extendMarkRange("link").unsetLink().run();
+      setLinkDialogOpen(false);
+      return;
+    }
+
+    const isHttpUrl = /^https?:\/\/\S+$/i.test(url);
+    const isSafeRelativeUrl =
+      (url.startsWith("/") && !url.startsWith("//")) || url.startsWith("#");
+    const isContactUrl = /^(mailto|tel):\S+$/i.test(url);
+    if (!isHttpUrl && !isSafeRelativeUrl && !isContactUrl) {
+      toast.error("Enter a valid web address, email link, or phone link.");
       return;
     }
 
@@ -82,10 +99,12 @@ function Toolbar({
       .extendMarkRange("link")
       .setLink({ href: url })
       .run();
+    setLinkDialogOpen(false);
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-1 border-b border-white/10 p-2">
+    <>
+      <div className="flex flex-wrap items-center gap-1 border-b border-white/10 p-2">
       <ToolbarButton
         label="Bold"
         active={editor.isActive("bold")}
@@ -181,7 +200,75 @@ function Toolbar({
       >
         <Redo2 className="h-4 w-4" />
       </ToolbarButton>
-    </div>
+      </div>
+      {linkDialogOpen
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-[100] flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-sm"
+              onMouseDown={(event) => {
+                if (event.target === event.currentTarget) {
+                  setLinkDialogOpen(false);
+                }
+              }}
+            >
+              <section
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="link-dialog-title"
+                aria-describedby="link-dialog-description"
+                className="w-full max-w-md rounded-3xl bg-white p-6 text-zinc-900 shadow-2xl"
+              >
+                <h2 id="link-dialog-title" className="text-lg font-bold">
+                  Add or edit link
+                </h2>
+                <p id="link-dialog-description" className="mt-2 text-sm text-zinc-600">
+                  Enter a website, email, phone, or on-site link. Leave blank to
+                  remove the selected link.
+                </p>
+                <label
+                  htmlFor="blog-link-url"
+                  className="mb-1.5 mt-5 block text-sm font-semibold text-zinc-700"
+                >
+                  Link address
+                </label>
+                <input
+                  autoFocus
+                  id="blog-link-url"
+                  type="text"
+                  value={linkUrl}
+                  onChange={(event) => setLinkUrl(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      applyLink();
+                    }
+                    if (event.key === "Escape") setLinkDialogOpen(false);
+                  }}
+                  placeholder="https://example.com"
+                  className="w-full rounded-xl border border-zinc-300 px-4 py-3 text-sm outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-500/15"
+                />
+                <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setLinkDialogOpen(false)}
+                    className="rounded-full border border-zinc-300 px-4 py-2.5 text-sm font-semibold text-zinc-700 hover:bg-zinc-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={applyLink}
+                    className="rounded-full bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"
+                  >
+                    Save link
+                  </button>
+                </div>
+              </section>
+            </div>,
+            document.body,
+          )
+        : null}
+    </>
   );
 }
 

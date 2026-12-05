@@ -1,11 +1,18 @@
 import Link from "next/link";
-import { ArrowRight, Droplets, Images, UserPlus, Users } from "lucide-react";
+import {
+  ArrowDownLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Droplets,
+  UserPlus,
+  Users,
+} from "lucide-react";
 import { StatusBadge, UrgencyBadge } from "@/components/status-badge";
 import { requireAdmin } from "@/lib/auth";
 import type { BloodRequest } from "@/lib/constants";
 import { isResendConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
-import { formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +26,7 @@ export default async function AdminOverviewPage() {
     { count: openRequests },
     { count: donorCount },
     { count: volunteerCount },
-    { count: galleryCount },
+    { data: ledgerEntries, error: ledgerError },
     { data: recentData },
   ] = await Promise.all([
     supabase
@@ -28,9 +35,7 @@ export default async function AdminOverviewPage() {
       .in("status", ["pending", "in_review", "matched"]),
     supabase.from("blood_donors").select("*", { count: "exact", head: true }),
     supabase.from("volunteers").select("*", { count: "exact", head: true }),
-    supabase
-      .from("gallery_images")
-      .select("*", { count: "exact", head: true }),
+    supabase.from("fund_transactions").select("kind, amount"),
     supabase
       .from("blood_requests")
       .select(
@@ -39,6 +44,13 @@ export default async function AdminOverviewPage() {
       .order("created_at", { ascending: false })
       .limit(6),
   ]);
+
+  const moneyIn = (ledgerEntries ?? [])
+    .filter((entry) => entry.kind === "received")
+    .reduce((total, entry) => total + Number(entry.amount), 0);
+  const moneyOut = (ledgerEntries ?? [])
+    .filter((entry) => entry.kind === "spent")
+    .reduce((total, entry) => total + Number(entry.amount), 0);
 
   const recent = (recentData ?? []) as Pick<
     BloodRequest,
@@ -63,12 +75,6 @@ export default async function AdminOverviewPage() {
       value: volunteerCount ?? 0,
       href: "/admin/volunteers",
       icon: UserPlus,
-    },
-    {
-      label: "Gallery images",
-      value: galleryCount ?? 0,
-      href: "/admin/gallery",
-      icon: Images,
     },
   ];
 
@@ -105,6 +111,34 @@ export default async function AdminOverviewPage() {
             <p className="mt-1 text-sm text-zinc-400">{card.label}</p>
           </Link>
         ))}
+        <Link
+          href="/admin/accountability"
+          className="rounded-3xl border border-white/10 bg-zinc-900 p-5 transition hover:border-brand-500/40 hover:bg-zinc-800"
+        >
+          <p className="text-xs font-semibold uppercase tracking-widest text-zinc-400">
+            Fund ledger
+          </p>
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-emerald-300">
+                <ArrowDownLeft className="h-4 w-4 shrink-0" />
+                <span className="text-xs font-semibold">Money in</span>
+              </div>
+              <p className="mt-1 truncate text-base font-bold text-emerald-300 sm:text-lg">
+                {ledgerError ? "—" : formatCurrency(moneyIn)}
+              </p>
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-rose-300">
+                <ArrowUpRight className="h-4 w-4 shrink-0" />
+                <span className="text-xs font-semibold">Money out</span>
+              </div>
+              <p className="mt-1 truncate text-base font-bold text-rose-300 sm:text-lg">
+                {ledgerError ? "—" : formatCurrency(moneyOut)}
+              </p>
+            </div>
+          </div>
+        </Link>
       </div>
 
       <section className="rounded-3xl border border-white/10 bg-zinc-900 p-6">

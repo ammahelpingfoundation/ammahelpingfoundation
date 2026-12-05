@@ -1,8 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import type { ActionResult } from "@/lib/action-result";
+import {
+  databaseErrorMessage,
+  validationErrorMessage,
+  type ActionResult,
+} from "@/lib/action-result";
 import { getCurrentUser, requireAdmin } from "@/lib/auth";
 import {
   notifyBloodRequestCancelled,
@@ -27,7 +30,7 @@ export async function createBloodRequest(
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Please check the form.",
+      error: validationErrorMessage(parsed.error, "Please check the request details."),
     };
   }
 
@@ -43,7 +46,12 @@ export async function createBloodRequest(
     .single();
 
   if (error || !data) {
-    return { ok: false, error: error?.message ?? "Could not create the request." };
+    return {
+      ok: false,
+      error: error
+        ? databaseErrorMessage(error, "We couldn’t submit the request. Please try again.")
+        : "We couldn’t submit the request. Please try again.",
+    };
   }
 
   await supabase.from("blood_request_events").insert({
@@ -113,7 +121,12 @@ export async function cancelBloodRequest(id: string): Promise<ActionResult> {
     .update({ status: "cancelled", resolved_at: new Date().toISOString() })
     .eq("id", id);
 
-  if (error) return { ok: false, error: error.message };
+  if (error) {
+    return {
+      ok: false,
+      error: databaseErrorMessage(error, "We couldn’t cancel the request. Please try again."),
+    };
+  }
 
   await supabase.from("blood_request_events").insert({
     request_id: id,
@@ -150,7 +163,7 @@ export async function updateRequestStatus(
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Please check the form.",
+      error: validationErrorMessage(parsed.error, "Please check the request update."),
     };
   }
 
@@ -183,7 +196,12 @@ export async function updateRequestStatus(
     })
     .eq("id", id);
 
-  if (error) return { ok: false, error: error.message };
+  if (error) {
+    return {
+      ok: false,
+      error: databaseErrorMessage(error, "We couldn’t update the request. Please try again."),
+    };
+  }
 
   await supabase.from("blood_request_events").insert({
     request_id: id,
@@ -222,8 +240,13 @@ export async function deleteBloodRequest(id: string): Promise<ActionResult> {
   await requireAdmin();
   const supabase = await createClient();
   const { error } = await supabase.from("blood_requests").delete().eq("id", id);
-  if (error) return { ok: false, error: error.message };
+  if (error) {
+    return {
+      ok: false,
+      error: databaseErrorMessage(error, "We couldn’t delete the request. Please try again."),
+    };
+  }
 
   revalidatePath("/admin/requests");
-  redirect("/admin/requests");
+  return { ok: true };
 }

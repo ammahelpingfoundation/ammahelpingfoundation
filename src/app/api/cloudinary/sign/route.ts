@@ -8,20 +8,23 @@ const ALLOWED_SUBFOLDERS = new Set(["gallery", "blog", "receipts"]);
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json(
+      { error: "Please sign in to upload images." },
+      { status: 401 },
+    );
   }
 
   const profile = await getCurrentProfile();
   if (profile?.role !== "admin") {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return NextResponse.json(
+      { error: "You don’t have permission to upload images." },
+      { status: 403 },
+    );
   }
 
   if (!isCloudinaryServerConfigured()) {
     return NextResponse.json(
-      {
-        error:
-          "Cloudinary is not configured. Add the cloud name, API key and secret to .env.local.",
-      },
+      { error: "Image uploads are temporarily unavailable. Please try again later." },
       { status: 500 },
     );
   }
@@ -39,8 +42,10 @@ export async function POST(request: Request) {
   try {
     return NextResponse.json(createUploadSignature(subfolder));
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Could not sign the upload.";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("Could not create an image upload signature:", error);
+    return NextResponse.json(
+      { error: "We couldn’t prepare the image upload. Please try again." },
+      { status: 500 },
+    );
   }
 }

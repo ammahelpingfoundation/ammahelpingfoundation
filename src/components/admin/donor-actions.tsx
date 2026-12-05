@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { deleteDonor, setDonorVerified } from "@/app/actions/admin";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 
 export function DonorActions({
   donorId,
@@ -16,6 +17,7 @@ export function DonorActions({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [deleting, setDeleting] = useState(false);
+  const { confirm, dialog } = useConfirmDialog();
 
   function onToggleVerified(next: boolean) {
     startTransition(async () => {
@@ -30,13 +32,13 @@ export function DonorActions({
   }
 
   async function onDelete() {
-    if (
-      !window.confirm(
-        "Delete this donor registration? The person can register again later.",
-      )
-    ) {
-      return;
-    }
+    const confirmed = await confirm({
+      title: "Delete donor registration?",
+      description:
+        "This removes the donor registration. The person can register again later.",
+      confirmLabel: "Delete donor",
+    });
+    if (!confirmed) return;
 
     setDeleting(true);
     const result = await deleteDonor(donorId);
@@ -53,6 +55,7 @@ export function DonorActions({
 
   return (
     <div className="flex items-center justify-end gap-3">
+      {dialog}
       <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-zinc-300">
         <input
           type="checkbox"

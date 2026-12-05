@@ -1,16 +1,28 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import type { User } from "@supabase/supabase-js";
 import type { Profile } from "@/lib/constants";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
-export const getCurrentUser = cache(async () => {
+type VerifiedUser = Pick<User, "id" | "email" | "user_metadata">;
+
+export const getCurrentUser = cache(async (): Promise<VerifiedUser | null> => {
   if (!isSupabaseConfigured()) return null;
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  return user;
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+
+  if (error || typeof claims?.sub !== "string") return null;
+
+  return {
+    id: claims.sub,
+    email: typeof claims.email === "string" ? claims.email : "",
+    user_metadata:
+      claims.user_metadata && typeof claims.user_metadata === "object"
+        ? (claims.user_metadata as User["user_metadata"])
+        : {},
+  };
 });
 
 export const getCurrentProfile = cache(async (): Promise<Profile | null> => {

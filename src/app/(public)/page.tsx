@@ -315,14 +315,6 @@ export default async function HomePage() {
               </p>
             </div>
             <div className="mt-6 flex flex-wrap gap-3">
-              <a
-                href={SITE.volunteerFormUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-full bg-brand-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-800"
-              >
-                Join as a volunteer
-              </a>
               <Link
                 href="/dashboard/volunteer"
                 className="rounded-full border border-brand-700/20 px-5 py-3 text-sm font-semibold text-brand-800 transition hover:bg-brand-50"

@@ -2,7 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { ActionResult } from "@/lib/action-result";
+import {
+  databaseErrorMessage,
+  validationErrorMessage,
+  type ActionResult,
+} from "@/lib/action-result";
 import { requireAdmin } from "@/lib/auth";
 import { sanitizePostHtml } from "@/lib/blog";
 import { destroyCloudinaryAsset } from "@/lib/cloudinary";
@@ -49,7 +53,7 @@ export async function saveBlogPost(
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Please check the post.",
+      error: validationErrorMessage(parsed.error, "Please check the post details."),
     };
   }
 
@@ -91,7 +95,12 @@ export async function saveBlogPost(
 
   if (id) {
     const { error } = await supabase.from("blog_posts").update(row).eq("id", id);
-    if (error) return { ok: false, error: error.message };
+    if (error) {
+      return {
+        ok: false,
+        error: databaseErrorMessage(error, "We couldn’t update the post. Please try again."),
+      };
+    }
 
     revalidateBlog(existing?.slug);
     revalidateBlog(slug);
@@ -105,7 +114,12 @@ export async function saveBlogPost(
     .single();
 
   if (error || !data) {
-    return { ok: false, error: error?.message ?? "Could not save the post." };
+    return {
+      ok: false,
+      error: error
+        ? databaseErrorMessage(error, "We couldn’t save the post. Please try again.")
+        : "We couldn’t save the post. Please try again.",
+    };
   }
 
   revalidateBlog(slug);
@@ -123,7 +137,12 @@ export async function deleteBlogPost(id: string): Promise<ActionResult> {
     .maybeSingle();
 
   const { error } = await supabase.from("blog_posts").delete().eq("id", id);
-  if (error) return { ok: false, error: error.message };
+  if (error) {
+    return {
+      ok: false,
+      error: databaseErrorMessage(error, "We couldn’t delete the post. Please try again."),
+    };
+  }
 
   if (post?.cover_public_id) {
     try {

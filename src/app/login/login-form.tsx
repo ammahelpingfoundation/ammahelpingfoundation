@@ -49,9 +49,7 @@ export function LoginForm({
     setEmailError(null);
 
     if (!isSupabaseConfigured()) {
-      setEmailError(
-        "Supabase is not configured yet. Add the keys to .env.local to enable sign-in.",
-      );
+      setEmailError("Sign-in is temporarily unavailable. Please try again later.");
       return;
     }
 
@@ -71,7 +69,9 @@ export function LoginForm({
     } catch (error) {
       setGoogleLoading(false);
       const message =
-        error instanceof Error ? error.message : "Google sign-in failed.";
+        error instanceof Error && error.message.toLowerCase().includes("popup")
+          ? "The Google sign-in window was blocked. Allow pop-ups and try again."
+          : "We couldn’t sign you in with Google. Please try again or use the email link.";
       setEmailError(message);
       toast.error(message);
     }
@@ -82,9 +82,7 @@ export function LoginForm({
     setEmailError(null);
 
     if (!isSupabaseConfigured()) {
-      setEmailError(
-        "Supabase is not configured yet. Add the keys to .env.local to enable sign-in.",
-      );
+      setEmailError("Sign-in is temporarily unavailable. Please try again later.");
       return;
     }
 
@@ -110,7 +108,9 @@ export function LoginForm({
       toast.success("Check your inbox for the sign-in link.");
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Could not send the link.";
+        error instanceof Error && error.message.toLowerCase().includes("rate limit")
+          ? "Too many sign-in emails were requested. Please wait a few minutes and try again."
+          : "We couldn’t send the sign-in email. Check the address and try again.";
       setEmailError(message);
       toast.error(message);
     } finally {
