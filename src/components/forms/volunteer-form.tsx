@@ -1,0 +1,195 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
+import { Controller, useForm } from "react-hook-form";
+import PhoneInput from "react-phone-number-input";
+import { Loader2, Save } from "lucide-react";
+import { toast } from "sonner";
+import { saveVolunteer } from "@/app/actions/volunteers";
+import type { Volunteer } from "@/lib/constants";
+import {
+  volunteerSchema,
+  type VolunteerInput,
+  type VolunteerValues,
+} from "@/lib/validation";
+
+const fieldClass =
+  "w-full rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15";
+const labelClass = "mb-1.5 block text-sm font-medium text-zinc-700";
+const errorClass = "mt-1 text-xs text-rose-600";
+
+export function VolunteerForm({ volunteer }: { volunteer: Volunteer | null }) {
+  const router = useRouter();
+  const form = useForm<VolunteerInput, unknown, VolunteerValues>({
+    resolver: zodResolver(volunteerSchema),
+    defaultValues: {
+      full_name: volunteer?.full_name ?? "",
+      phone: volunteer?.phone ?? "",
+      city: volunteer?.city ?? "",
+      area_of_interest: volunteer?.area_of_interest ?? "",
+      availability: volunteer?.availability ?? "",
+      message: volunteer?.message ?? "",
+      consent: Boolean(volunteer),
+    },
+  });
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = form;
+
+  const onSubmit = handleSubmit(async (values) => {
+    const result = await saveVolunteer(values);
+    if (!result.ok) {
+      toast.error(result.error);
+      form.setError("root", { message: result.error });
+      return;
+    }
+
+    toast.success(
+      volunteer ? "Volunteer details updated." : "Thanks for volunteering!",
+    );
+    router.refresh();
+  });
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-5">
+      {errors.root?.message ? (
+        <p className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          {errors.root.message}
+        </p>
+      ) : null}
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="full_name" className={labelClass}>
+            Full name
+          </label>
+          <input id="full_name" className={fieldClass} {...register("full_name")} />
+          {errors.full_name ? (
+            <p className={errorClass}>{errors.full_name.message}</p>
+          ) : null}
+        </div>
+
+        <div>
+          <label htmlFor="phone" className={labelClass}>
+            Mobile number
+          </label>
+          <Controller
+            control={control}
+            name="phone"
+            render={({ field }) => (
+              <PhoneInput
+                international
+                defaultCountry="IN"
+                value={field.value || undefined}
+                onChange={(value) => field.onChange(value ?? "")}
+                placeholder="Enter your mobile number"
+              />
+            )}
+          />
+          {errors.phone ? (
+            <p className={errorClass}>{errors.phone.message}</p>
+          ) : null}
+        </div>
+
+        <div>
+          <label htmlFor="city" className={labelClass}>
+            City
+          </label>
+          <input id="city" className={fieldClass} {...register("city")} />
+          {errors.city ? <p className={errorClass}>{errors.city.message}</p> : null}
+        </div>
+
+        <div>
+          <label htmlFor="availability" className={labelClass}>
+            Availability <span className="text-zinc-400">(optional)</span>
+          </label>
+          <input
+            id="availability"
+            className={fieldClass}
+            placeholder="Weekends, evenings, remote…"
+            {...register("availability")}
+          />
+          {errors.availability ? (
+            <p className={errorClass}>{errors.availability.message}</p>
+          ) : null}
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="area_of_interest" className={labelClass}>
+          How would you like to help?{" "}
+          <span className="text-zinc-400">(optional)</span>
+        </label>
+        <input
+          id="area_of_interest"
+          className={fieldClass}
+          placeholder="Field visits, fundraising, design, social media…"
+          {...register("area_of_interest")}
+        />
+        {errors.area_of_interest ? (
+          <p className={errorClass}>{errors.area_of_interest.message}</p>
+        ) : null}
+      </div>
+
+      <div>
+        <label htmlFor="message" className={labelClass}>
+          Anything else? <span className="text-zinc-400">(optional)</span>
+        </label>
+        <textarea
+          id="message"
+          rows={4}
+          className={fieldClass}
+          {...register("message")}
+        />
+        {errors.message ? (
+          <p className={errorClass}>{errors.message.message}</p>
+        ) : null}
+      </div>
+
+      <Controller
+        control={control}
+        name="consent"
+        render={({ field }) => (
+          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-zinc-200 bg-white p-4">
+            <input
+              type="checkbox"
+              checked={field.value}
+              onChange={(event) => field.onChange(event.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-brand-700 focus:ring-brand-500"
+            />
+            <span>
+              <span className="block text-sm font-medium text-zinc-800">
+                I consent to AHF admins contacting me about volunteering
+              </span>
+              <span className="block text-xs text-zinc-500">
+                Your details are only visible to admins and are never shown
+                publicly.
+              </span>
+            </span>
+          </label>
+        )}
+      />
+      {errors.consent ? (
+        <p className={errorClass}>{errors.consent.message}</p>
+      ) : null}
+
+      <button
+        type="submit"
+        disabled={isSubmitting}
+        className="inline-flex items-center gap-2 rounded-full bg-brand-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {isSubmitting ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : (
+          <Save className="h-4 w-4" />
+        )}
+        {volunteer ? "Update volunteer details" : "Register as a volunteer"}
+      </button>
+    </form>
+  );
+}
