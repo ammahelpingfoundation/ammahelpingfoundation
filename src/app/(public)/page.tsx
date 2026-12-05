@@ -1,6 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, HeartHandshake, MapPin, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  HeartHandshake,
+  House,
+  MapPin,
+  ShieldCheck,
+  Stethoscope,
+} from "lucide-react";
 import { GalleryGrid } from "@/components/gallery-grid";
 import { SITE } from "@/lib/constants";
 import { getPublishedGallery } from "@/lib/data/gallery";
@@ -12,19 +19,19 @@ const causes = [
     title: "Special-needs care",
     description:
       "Supporting children with disabilities through treatment, therapy and everyday care.",
-    image: "/images/cause-1.jpeg",
+    icon: HeartHandshake,
   },
   {
     title: "Orphanage visits",
     description:
       "Spending time with children in orphanages and helping with their immediate needs.",
-    image: "/images/cause-2.jpeg",
+    icon: House,
   },
   {
     title: "Medical support",
     description:
       "Raising funds for children who need medical attention but cannot afford it.",
-    image: "/images/cause-3.jpeg",
+    icon: Stethoscope,
   },
 ];
 
@@ -57,7 +64,7 @@ export default async function HomePage() {
     <>
       <section className="relative isolate flex min-h-[78vh] items-center overflow-hidden">
         <Image
-          src="https://res.cloudinary.com/ammahelpingfoundation/image/upload/s--ackrYzsZ--/q_jpegmini/v1548753849/bgImage.jpg"
+          src="/images/bgImage.jpg"
           alt=""
           fill
           priority
@@ -135,25 +142,17 @@ export default async function HomePage() {
           {causes.map((cause) => (
             <article
               key={cause.title}
-              className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-black/5"
+              className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5"
             >
-              <div className="relative aspect-[4/3]">
-                <Image
-                  src={cause.image}
-                  alt={cause.title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  className="object-cover"
-                />
-              </div>
-              <div className="p-6">
-                <h3 className="text-lg font-bold text-zinc-900">
-                  {cause.title}
-                </h3>
-                <p className="mt-2 text-sm leading-6 text-zinc-600">
-                  {cause.description}
-                </p>
-              </div>
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-100 text-brand-800">
+                <cause.icon className="h-6 w-6" />
+              </span>
+              <h3 className="mt-5 text-lg font-bold text-zinc-900">
+                {cause.title}
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-zinc-600">
+                {cause.description}
+              </p>
             </article>
           ))}
         </div>

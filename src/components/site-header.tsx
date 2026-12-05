@@ -56,14 +56,12 @@ export function SiteHeader() {
               {link.label}
             </Link>
           ))}
-          <a
-            href={SITE.blogUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href="/blog"
             className="rounded-full px-3 py-2 text-sm font-medium text-zinc-700 transition hover:bg-brand-50 hover:text-brand-800"
           >
             Blog
-          </a>
+          </Link>
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
@@ -126,14 +124,13 @@ export function SiteHeader() {
                 {link.label}
               </Link>
             ))}
-            <a
-              href={SITE.blogUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/blog"
+              onClick={() => setMobileNavOpen(false)}
               className="rounded-lg px-3 py-3 text-sm font-medium text-zinc-700 hover:bg-brand-50"
             >
               Blog
-            </a>
+            </Link>
             <div className="mt-2 flex flex-col gap-2 border-t border-black/5 pt-3">
               {user ? (
                 <>

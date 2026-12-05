@@ -11,6 +11,7 @@ const nav = [
   { href: "/admin/donors", label: "Donors" },
   { href: "/admin/volunteers", label: "Volunteers" },
   { href: "/admin/gallery", label: "Gallery" },
+  { href: "/admin/posts", label: "Blog" },
 ];
 
 export default async function AdminLayout({

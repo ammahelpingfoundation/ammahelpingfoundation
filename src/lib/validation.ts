@@ -112,6 +112,38 @@ export const galleryImageSchema = z.object({
 export type GalleryImageInput = z.input<typeof galleryImageSchema>;
 export type GalleryImageValues = z.output<typeof galleryImageSchema>;
 
+export const blogPostSchema = z.object({
+  title: z.string().trim().min(3, "Enter a title").max(200),
+  slug: z
+    .string()
+    .trim()
+    .max(80)
+    .optional()
+    .transform((value) => (value ? value : null)),
+  excerpt: z
+    .string()
+    .trim()
+    .max(500)
+    .optional()
+    .transform((value) => (value ? value : null)),
+  content_html: z.string().trim().min(1, "Write some content before saving"),
+  cover_image_url: z
+    .string()
+    .url()
+    .nullish()
+    .transform((value) => value ?? null),
+  cover_public_id: z
+    .string()
+    .trim()
+    .max(400)
+    .nullish()
+    .transform((value) => (value ? value : null)),
+  status: z.enum(["draft", "published"]),
+});
+
+export type BlogPostInput = z.input<typeof blogPostSchema>;
+export type BlogPostValues = z.output<typeof blogPostSchema>;
+
 export const requestStatusSchema = z.object({
   status: z.enum(REQUEST_STATUSES),
   note: z

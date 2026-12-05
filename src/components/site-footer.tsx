@@ -62,6 +62,11 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/blog" className="hover:text-white">
+                Stories
+              </Link>
+            </li>
+            <li>
               <Link href="/#about" className="hover:text-white">
                 About AHF
               </Link>
@@ -84,7 +89,8 @@ export function SiteFooter() {
             Connect
           </p>
           <p className="mt-4 text-sm text-brand-200">
-            At present we exist only online. Reach us through our social pages.
+            We&apos;re a volunteer-run foundation working online and on the
+            ground. Follow our work or reach out through our social channels.
           </p>
           <div className="mt-4 flex gap-3">
             <a

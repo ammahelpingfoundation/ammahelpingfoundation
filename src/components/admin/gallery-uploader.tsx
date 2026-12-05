@@ -5,21 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ImagePlus, Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { saveGalleryImage } from "@/app/actions/gallery";
-
-type Signature = {
-  cloudName: string;
-  apiKey: string;
-  timestamp: number;
-  folder: string;
-  signature: string;
-};
-
-type CloudinaryUpload = {
-  secure_url: string;
-  public_id: string;
-  width: number;
-  height: number;
-};
+import { uploadImageToCloudinary } from "@/lib/cloudinary-client";
 
 const inputClass =
   "w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-zinc-100 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15";
@@ -63,42 +49,7 @@ export function GalleryUploader() {
 
     setUploading(true);
     try {
-      const signResponse = await fetch("/api/cloudinary/sign", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subfolder: "gallery" }),
-      });
-      const signature = (await signResponse.json()) as
-        | Signature
-        | { error: string };
-
-      if (!signResponse.ok || "error" in signature) {
-        throw new Error(
-          "error" in signature ? signature.error : "Could not sign the upload.",
-        );
-      }
-
-      const form = new FormData();
-      form.append("file", file);
-      form.append("api_key", signature.apiKey);
-      form.append("timestamp", String(signature.timestamp));
-      form.append("folder", signature.folder);
-      form.append("signature", signature.signature);
-
-      const uploadResponse = await fetch(
-        `https://api.cloudinary.com/v1_1/${signature.cloudName}/image/upload`,
-        { method: "POST", body: form },
-      );
-      const uploaded = (await uploadResponse.json()) as
-        | CloudinaryUpload
-        | { error?: { message?: string } };
-
-      if (!uploadResponse.ok || !("secure_url" in uploaded)) {
-        throw new Error(
-          ("error" in uploaded && uploaded.error?.message) ||
-            "Cloudinary rejected the upload.",
-        );
-      }
+      const uploaded = await uploadImageToCloudinary(file, "gallery");
 
       const result = await saveGalleryImage({
         title: title.trim() || null,
