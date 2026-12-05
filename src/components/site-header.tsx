@@ -4,11 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-import { signOut } from "@/app/actions/auth";
 import { SITE } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
+import { SignOutButton } from "@/components/sign-out-button";
 
 const links = [
   { href: "/#causes", label: "Causes" },
@@ -74,14 +74,9 @@ export function SiteHeader() {
               >
                 Dashboard
               </Link>
-              <form action={signOut}>
-                <button
-                  type="submit"
-                  className="rounded-full border border-brand-700/20 px-4 py-2 text-sm font-semibold text-brand-800 transition hover:bg-brand-50"
-                >
-                  Sign out
-                </button>
-              </form>
+              <SignOutButton className="rounded-full border border-brand-700/20 px-4 py-2 text-sm font-semibold text-brand-800 transition hover:bg-brand-50 disabled:opacity-60">
+                Sign out
+              </SignOutButton>
             </>
           ) : (
             <>
@@ -142,14 +137,9 @@ export function SiteHeader() {
                   >
                     Dashboard
                   </Link>
-                  <form action={signOut}>
-                    <button
-                      type="submit"
-                      className="w-full rounded-full border border-brand-700/20 px-4 py-3 text-sm font-semibold text-brand-800"
-                    >
-                      Sign out
-                    </button>
-                  </form>
+                  <SignOutButton className="w-full rounded-full border border-brand-700/20 px-4 py-3 text-sm font-semibold text-brand-800 disabled:opacity-60">
+                    Sign out
+                  </SignOutButton>
                 </>
               ) : (
                 <Link

@@ -41,6 +41,21 @@ begin
 end;
 $$;
 
+-- ---------------------------------------------------------------------------
+-- Profiles
+-- ---------------------------------------------------------------------------
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  email text,
+  full_name text,
+  phone text,
+  avatar_url text,
+  role public.user_role not null default 'user',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 -- Security definer avoids recursive RLS lookups on public.profiles.
 create or replace function public.is_admin()
 returns boolean
@@ -56,21 +71,6 @@ as $$
 $$;
 
 grant execute on function public.is_admin() to anon, authenticated;
-
--- ---------------------------------------------------------------------------
--- Profiles
--- ---------------------------------------------------------------------------
-
-create table if not exists public.profiles (
-  id uuid primary key references auth.users(id) on delete cascade,
-  email text,
-  full_name text,
-  phone text,
-  avatar_url text,
-  role public.user_role not null default 'user',
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
 
 alter table public.profiles enable row level security;
 

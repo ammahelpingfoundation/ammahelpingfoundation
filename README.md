@@ -51,11 +51,12 @@ be exposed to the browser or committed.
 1. Create a project at [supabase.com](https://supabase.com).
 2. Copy the project URL and anon key into `.env.local`.
 3. Apply the schema. Either:
-   - install the Supabase CLI and run `supabase db push`, or
-   - paste `supabase/migrations/0001_init.sql`,
-     `supabase/migrations/0002_blog_import.sql` and
-     `supabase/migrations/0003_fund_ledger.sql` into the SQL editor and run them
-     in order.
+   - use the project CLI: `pnpm exec supabase login`,
+     `pnpm exec supabase link --project-ref <project-ref>`, preview with
+     `pnpm exec supabase db push --dry-run --remote`, then apply with
+     `pnpm exec supabase db push --remote`, or
+   - paste the SQL files in `supabase/migrations/` into the SQL editor and run
+     them in order.
 4. In **Authentication → URL Configuration** set:
    - Site URL: `http://localhost:3000` locally,
      `https://ammahelpingfoundation.in` in production
@@ -67,6 +68,10 @@ be exposed to the browser or committed.
 5. In **Authentication → Providers** enable Google (see below).
 6. In **Authentication → Emails**, set up custom SMTP with Resend so magic links
    are delivered reliably. Resend requires a verified sending domain.
+
+The CLI asks for the database password when linking or connecting. Enter it only
+at the local prompt; it is not an application environment variable. Always check
+the linked project and dry-run output before applying migrations.
 
 ### Magic-link template (recommended)
 
@@ -264,7 +269,7 @@ pnpm migrate:blog     # import legacy Blogger posts (needs .env.local)
 3. Add the production `/auth/callback` and `/auth/confirm` URLs to Supabase and
    Google, and configure the Resend SMTP sender as described above.
 4. Apply all migrations in `supabase/migrations/` to the production Supabase
-   project.
+   project, including the explicit Data API grants in `0004_api_table_grants.sql`.
 5. Sign in with the admin email and run `pnpm bootstrap:admin` locally against
    the production project (with a temporary `.env.local`), or perform the same
    single-row update through the Supabase dashboard.
