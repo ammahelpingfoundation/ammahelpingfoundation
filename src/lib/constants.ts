@@ -4,7 +4,6 @@ export const SITE = {
   tagline: "Help children, give them a better life.",
   description:
     "Amma Helping Foundation (AHF) is a volunteer-run nonprofit supporting poor, special and orphan children in India.",
-  volunteerFormUrl: "https://goo.gl/forms/U6in7FXWBXQ02Dv02",
   legacyBlogUrl: "https://ahfoundationblog.blogspot.com/",
   facebookUrl:
     "https://www.facebook.com/pg/%E0%B0%85%E0%B0%AE%E0%B1%8D%E0%B0%AE-%E0%B0%B9%E0%B1%86%E0%B0%B2%E0%B1%8D%E0%B0%AA%E0%B0%BF%E0%B0%82%E0%B0%97%E0%B1%8D-%E0%B0%AB%E0%B1%8C%E0%B0%82%E0%B0%A1%E0%B1%87%E0%B0%B7%E0%B0%A8%E0%B1%8D-134275347498937/groups/",

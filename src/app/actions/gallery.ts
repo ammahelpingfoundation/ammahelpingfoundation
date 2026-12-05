@@ -1,7 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { ActionResult } from "@/lib/action-result";
+import {
+  databaseErrorMessage,
+  validationErrorMessage,
+  type ActionResult,
+} from "@/lib/action-result";
 import { requireAdmin } from "@/lib/auth";
 import { destroyCloudinaryAsset } from "@/lib/cloudinary";
 import { createClient } from "@/lib/supabase/server";
@@ -20,7 +24,7 @@ export async function saveGalleryImage(input: unknown): Promise<ActionResult> {
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Please check the image details.",
+      error: validationErrorMessage(parsed.error, "Please check the image details."),
     };
   }
 
@@ -42,7 +46,12 @@ export async function saveGalleryImage(input: unknown): Promise<ActionResult> {
     .single();
 
   if (error || !data) {
-    return { ok: false, error: error?.message ?? "Could not save the image." };
+    return {
+      ok: false,
+      error: error
+        ? databaseErrorMessage(error, "We couldn’t save the image. Please try again.")
+        : "We couldn’t save the image. Please try again.",
+    };
   }
 
   revalidateGallery();
@@ -60,7 +69,12 @@ export async function setGalleryPublished(
     .update({ is_published: published })
     .eq("id", id);
 
-  if (error) return { ok: false, error: error.message };
+  if (error) {
+    return {
+      ok: false,
+      error: databaseErrorMessage(error, "We couldn’t update the image. Please try again."),
+    };
+  }
 
   revalidateGallery();
   return { ok: true };
@@ -77,7 +91,12 @@ export async function deleteGalleryImage(id: string): Promise<ActionResult> {
     .maybeSingle();
 
   const { error } = await supabase.from("gallery_images").delete().eq("id", id);
-  if (error) return { ok: false, error: error.message };
+  if (error) {
+    return {
+      ok: false,
+      error: databaseErrorMessage(error, "We couldn’t delete the image. Please try again."),
+    };
+  }
 
   if (image?.public_id) {
     try {

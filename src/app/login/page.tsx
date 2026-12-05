@@ -60,8 +60,7 @@ export default async function LoginPage({
           </Link>
           <h2 className="text-3xl font-bold text-zinc-900">Welcome to AHF</h2>
           <p className="mt-2 text-sm text-zinc-600">
-            Continue with Google, or get a one-time magic link by email. No
-            password needed.
+            Continue with Google or receive a one-time sign-in link by email.
           </p>
 
           <LoginForm next={next} initialError={initialError} />

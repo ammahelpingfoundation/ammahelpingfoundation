@@ -1,7 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { ActionResult } from "@/lib/action-result";
+import {
+  databaseErrorMessage,
+  validationErrorMessage,
+  type ActionResult,
+} from "@/lib/action-result";
 import { getCurrentUser } from "@/lib/auth";
 import { CONSENT_VERSION } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/server";
@@ -15,7 +19,7 @@ export async function saveDonor(input: unknown): Promise<ActionResult> {
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Please check the form.",
+      error: validationErrorMessage(parsed.error, "Please check your donor details."),
     };
   }
 
@@ -36,7 +40,12 @@ export async function saveDonor(input: unknown): Promise<ActionResult> {
     { onConflict: "user_id" },
   );
 
-  if (error) return { ok: false, error: error.message };
+  if (error) {
+    return {
+      ok: false,
+      error: databaseErrorMessage(error, "We couldn’t save your donor details. Please try again."),
+    };
+  }
 
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/donor");
@@ -56,7 +65,12 @@ export async function setDonorAvailability(
     .update({ is_available: isAvailable })
     .eq("user_id", user.id);
 
-  if (error) return { ok: false, error: error.message };
+  if (error) {
+    return {
+      ok: false,
+      error: databaseErrorMessage(error, "We couldn’t update your availability. Please try again."),
+    };
+  }
 
   revalidatePath("/dashboard/donor");
   revalidatePath("/admin/donors");

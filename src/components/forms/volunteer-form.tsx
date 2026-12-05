@@ -25,6 +25,7 @@ export function VolunteerForm({ volunteer }: { volunteer: Volunteer | null }) {
     resolver: zodResolver(volunteerSchema),
     defaultValues: {
       full_name: volunteer?.full_name ?? "",
+      age: undefined,
       phone: volunteer?.phone ?? "",
       city: volunteer?.city ?? "",
       area_of_interest: volunteer?.area_of_interest ?? "",
@@ -72,6 +73,25 @@ export function VolunteerForm({ volunteer }: { volunteer: Volunteer | null }) {
           {errors.full_name ? (
             <p className={errorClass}>{errors.full_name.message}</p>
           ) : null}
+        </div>
+
+        <div>
+          <label htmlFor="age" className={labelClass}>
+            Age
+          </label>
+          <input
+            id="age"
+            type="number"
+            min={19}
+            max={120}
+            inputMode="numeric"
+            className={fieldClass}
+            {...register("age", { valueAsNumber: true })}
+          />
+          <p className="mt-1 text-xs text-zinc-500">
+            Volunteer registration is for people aged 19 or older.
+          </p>
+          {errors.age ? <p className={errorClass}>{errors.age.message}</p> : null}
         </div>
 
         <div>

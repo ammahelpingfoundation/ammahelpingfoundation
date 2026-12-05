@@ -41,7 +41,20 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <AuthListener />
       {children}
-      <Toaster position="top-center" richColors />
+      <Toaster
+        position="top-center"
+        richColors
+        closeButton
+        duration={4500}
+        visibleToasts={4}
+        toastOptions={{
+          classNames: {
+            toast: "rounded-2xl shadow-lg",
+            title: "font-semibold",
+            description: "text-sm",
+          },
+        }}
+      />
     </QueryClientProvider>
   );
 }

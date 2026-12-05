@@ -21,6 +21,7 @@ export function DonorForm({ donor }: { donor: BloodDonor | null }) {
     resolver: zodResolver(donorSchema),
     defaultValues: {
       full_name: donor?.full_name ?? "",
+      age: undefined,
       phone: donor?.phone ?? "",
       blood_group: donor?.blood_group ?? "O+",
       city: donor?.city ?? "",
@@ -67,6 +68,25 @@ export function DonorForm({ donor }: { donor: BloodDonor | null }) {
           {errors.full_name ? (
             <p className={errorClass}>{errors.full_name.message}</p>
           ) : null}
+        </div>
+
+        <div>
+          <label htmlFor="age" className={labelClass}>
+            Age
+          </label>
+          <input
+            id="age"
+            type="number"
+            min={19}
+            max={120}
+            inputMode="numeric"
+            className={fieldClass}
+            {...register("age", { valueAsNumber: true })}
+          />
+          <p className="mt-1 text-xs text-zinc-500">
+            Donor registration is for people aged 19 or older.
+          </p>
+          {errors.age ? <p className={errorClass}>{errors.age.message}</p> : null}
         </div>
 
         <div>

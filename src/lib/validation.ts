@@ -14,13 +14,13 @@ const optionalText = z
   .string()
   .trim()
   .max(2000)
-  .optional()
+  .nullish()
   .transform((value) => (value ? value : null));
 
 const optionalDate = z
   .string()
   .trim()
-  .optional()
+  .nullish()
   .refine((value) => !value || /^\d{4}-\d{2}-\d{2}$/.test(value), {
     message: "Use a valid date",
   })
@@ -29,7 +29,7 @@ const optionalDate = z
 const optionalPincode = z
   .string()
   .trim()
-  .optional()
+  .nullish()
   .refine((value) => !value || /^\d{4,10}$/.test(value), {
     message: "Enter a valid postal code",
   })
@@ -37,6 +37,11 @@ const optionalPincode = z
 
 export const donorSchema = z.object({
   full_name: z.string().trim().min(2, "Enter your full name").max(120),
+  age: z
+    .number({ message: "Enter your age" })
+    .int("Enter your age in whole years")
+    .min(19, "You must be 19 or older to register as a donor")
+    .max(120, "Enter a valid age"),
   phone,
   blood_group: z.enum(BLOOD_GROUPS),
   city: z.string().trim().min(2, "Enter your city").max(120),
@@ -53,6 +58,11 @@ export type DonorValues = z.output<typeof donorSchema>;
 
 export const volunteerSchema = z.object({
   full_name: z.string().trim().min(2, "Enter your full name").max(120),
+  age: z
+    .number({ message: "Enter your age" })
+    .int("Enter your age in whole years")
+    .min(19, "You must be 19 or older to register as a volunteer")
+    .max(120, "Enter a valid age"),
   phone,
   city: z.string().trim().min(2, "Enter your city").max(120),
   area_of_interest: optionalText,
@@ -95,7 +105,7 @@ export const galleryImageSchema = z.object({
     .string()
     .trim()
     .max(160)
-    .optional()
+    .nullish()
     .transform((value) => (value ? value : null)),
   alt_text: z
     .string()
@@ -118,13 +128,13 @@ export const blogPostSchema = z.object({
     .string()
     .trim()
     .max(80)
-    .optional()
+    .nullish()
     .transform((value) => (value ? value : null)),
   excerpt: z
     .string()
     .trim()
     .max(500)
-    .optional()
+    .nullish()
     .transform((value) => (value ? value : null)),
   content_html: z.string().trim().min(1, "Write some content before saving"),
   cover_image_url: z
@@ -161,7 +171,7 @@ export const fundTransactionSchema = z.object({
     .string()
     .trim()
     .max(120)
-    .optional()
+    .nullish()
     .transform((value) => (value ? value : null)),
   receipt_url: z
     .string()

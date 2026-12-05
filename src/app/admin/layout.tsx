@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { LogOut, ShieldCheck } from "lucide-react";
-import { getCurrentProfile, requireAdmin } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
+import AdminLoading from "@/app/admin/loading";
 import { SignOutButton } from "@/components/sign-out-button";
 
 export const dynamic = "force-dynamic";
@@ -13,15 +15,35 @@ const nav = [
   { href: "/admin/gallery", label: "Gallery" },
   { href: "/admin/posts", label: "Blog" },
   { href: "/admin/accountability", label: "Accountability" },
+  { href: "/admin/users", label: "Users & roles" },
 ];
 
-export default async function AdminLayout({
+export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  await requireAdmin();
-  const profile = await getCurrentProfile();
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-zinc-950 text-zinc-100">
+          <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+            <AdminLoading />
+          </div>
+        </div>
+      }
+    >
+      <AdminLayoutContent>{children}</AdminLayoutContent>
+    </Suspense>
+  );
+}
+
+async function AdminLayoutContent({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const { profile } = await requireAdmin();
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100">

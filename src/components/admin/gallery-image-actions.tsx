@@ -8,6 +8,7 @@ import {
   deleteGalleryImage,
   setGalleryPublished,
 } from "@/app/actions/gallery";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 
 export function GalleryImageActions({
   imageId,
@@ -19,6 +20,7 @@ export function GalleryImageActions({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [deleting, setDeleting] = useState(false);
+  const { confirm, dialog } = useConfirmDialog();
 
   function onTogglePublished() {
     startTransition(async () => {
@@ -33,13 +35,13 @@ export function GalleryImageActions({
   }
 
   async function onDelete() {
-    if (
-      !window.confirm(
-        "Delete this photo? It will be removed from the gallery and Cloudinary.",
-      )
-    ) {
-      return;
-    }
+    const confirmed = await confirm({
+      title: "Delete this photo?",
+      description:
+        "It will be removed from the gallery and permanently deleted from image storage.",
+      confirmLabel: "Delete photo",
+    });
+    if (!confirmed) return;
 
     setDeleting(true);
     const result = await deleteGalleryImage(imageId);
@@ -56,6 +58,7 @@ export function GalleryImageActions({
 
   return (
     <div className="flex items-center gap-2">
+      {dialog}
       <button
         type="button"
         onClick={onTogglePublished}

@@ -87,10 +87,10 @@ export function SiteHeader() {
                 Sign in
               </Link>
               <Link
-                href="/login?intent=donor"
+                href="/login"
                 className="rounded-full bg-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800"
               >
-                Join as donor
+                Join AHF
               </Link>
             </>
           )}
@@ -147,7 +147,7 @@ export function SiteHeader() {
                   onClick={() => setMobileNavOpen(false)}
                   className="rounded-full bg-brand-700 px-4 py-3 text-center text-sm font-semibold text-white"
                 >
-                  Sign in / Register
+                  Join AHF
                 </Link>
               )}
             </div>

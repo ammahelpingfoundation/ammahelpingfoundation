@@ -8,6 +8,7 @@ import {
   deleteFundTransaction,
   setFundTransactionPublished,
 } from "@/app/actions/ledger";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 
 export function PublishFundTransactionButton({
   entryId,
@@ -61,15 +62,15 @@ export function DeleteFundTransactionButton({
 }) {
   const router = useRouter();
   const [deleting, setDeleting] = useState(false);
+  const { confirm, dialog } = useConfirmDialog();
 
   async function onDelete() {
-    if (
-      !window.confirm(
-        `Delete “${title}” permanently? The receipt image will also be removed from Cloudinary.`,
-      )
-    ) {
-      return;
-    }
+    const confirmed = await confirm({
+      title: "Delete this ledger entry?",
+      description: `“${title}” and its receipt image will be permanently deleted.`,
+      confirmLabel: "Delete entry",
+    });
+    if (!confirmed) return;
 
     setDeleting(true);
     const result = await deleteFundTransaction(entryId);
@@ -86,18 +87,21 @@ export function DeleteFundTransactionButton({
   }
 
   return (
-    <button
-      type="button"
-      onClick={onDelete}
-      disabled={deleting}
-      className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/40 px-3 py-1.5 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/10 disabled:opacity-50"
-    >
-      {deleting ? (
-        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-      ) : (
-        <Trash2 className="h-3.5 w-3.5" />
-      )}
-      Delete
-    </button>
+    <>
+      {dialog}
+      <button
+        type="button"
+        onClick={onDelete}
+        disabled={deleting}
+        className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/40 px-3 py-1.5 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/10 disabled:opacity-50"
+      >
+        {deleting ? (
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+        ) : (
+          <Trash2 className="h-3.5 w-3.5" />
+        )}
+        Delete
+      </button>
+    </>
   );
 }

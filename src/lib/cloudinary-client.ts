@@ -31,7 +31,9 @@ export async function uploadImageToCloudinary(
 
   if (!signResponse.ok || "error" in signature) {
     throw new Error(
-      "error" in signature ? signature.error : "Could not sign the upload.",
+      "error" in signature
+        ? signature.error
+        : "We couldn’t prepare the image upload. Please try again.",
     );
   }
 
@@ -53,8 +55,9 @@ export async function uploadImageToCloudinary(
 
   if (!uploadResponse.ok || !("secure_url" in uploaded)) {
     throw new Error(
-      ("error" in uploaded && uploaded.error?.message) ||
-        "Cloudinary rejected the upload.",
+      uploadResponse.status === 413
+        ? "This image is too large to upload. Choose a smaller image and try again."
+        : "The image couldn’t be uploaded. Check your connection and try again.",
     );
   }
 

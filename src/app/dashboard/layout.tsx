@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { LogOut, ShieldCheck } from "lucide-react";
 import { getCurrentProfile, requireUser } from "@/lib/auth";
 import { SITE } from "@/lib/constants";
+import DashboardLoading from "@/app/dashboard/loading";
 import { SignOutButton } from "@/components/sign-out-button";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +17,27 @@ const nav = [
   { href: "/dashboard/requests/new", label: "Request blood" },
 ];
 
-export default async function DashboardLayout({
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-cream">
+          <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+            <DashboardLoading />
+          </div>
+        </div>
+      }
+    >
+      <DashboardLayoutContent>{children}</DashboardLayoutContent>
+    </Suspense>
+  );
+}
+
+async function DashboardLayoutContent({
   children,
 }: {
   children: React.ReactNode;

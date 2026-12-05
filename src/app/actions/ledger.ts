@@ -1,7 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { ActionResult } from "@/lib/action-result";
+import {
+  databaseErrorMessage,
+  validationErrorMessage,
+  type ActionResult,
+} from "@/lib/action-result";
 import { requireAdmin } from "@/lib/auth";
 import { destroyCloudinaryAsset } from "@/lib/cloudinary";
 import { createClient } from "@/lib/supabase/server";
@@ -33,7 +37,7 @@ export async function saveFundTransaction(
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Please check the entry.",
+      error: validationErrorMessage(parsed.error, "Please check the ledger entry."),
     };
   }
 
@@ -67,7 +71,12 @@ export async function saveFundTransaction(
       .update(row)
       .eq("id", id);
 
-    if (error) return { ok: false, error: error.message };
+    if (error) {
+      return {
+        ok: false,
+        error: databaseErrorMessage(error, "We couldn’t update the ledger entry. Please try again."),
+      };
+    }
 
     if (
       existing.receipt_public_id &&
@@ -89,7 +98,9 @@ export async function saveFundTransaction(
   if (error || !data) {
     return {
       ok: false,
-      error: error?.message ?? "Could not save the ledger entry.",
+      error: error
+        ? databaseErrorMessage(error, "We couldn’t save the ledger entry. Please try again.")
+        : "We couldn’t save the ledger entry. Please try again.",
     };
   }
 
@@ -109,7 +120,12 @@ export async function setFundTransactionPublished(
     .update({ is_published: isPublished })
     .eq("id", id);
 
-  if (error) return { ok: false, error: error.message };
+  if (error) {
+    return {
+      ok: false,
+      error: databaseErrorMessage(error, "We couldn’t change the ledger visibility. Please try again."),
+    };
+  }
 
   revalidateLedger();
   return { ok: true, id };
@@ -130,7 +146,12 @@ export async function deleteFundTransaction(id: string): Promise<ActionResult> {
     .delete()
     .eq("id", id);
 
-  if (error) return { ok: false, error: error.message };
+  if (error) {
+    return {
+      ok: false,
+      error: databaseErrorMessage(error, "We couldn’t delete the ledger entry. Please try again."),
+    };
+  }
 
   if (entry?.receipt_public_id) {
     await destroyReceipt(entry.receipt_public_id);
